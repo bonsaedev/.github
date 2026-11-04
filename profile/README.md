@@ -1,3 +1,12 @@
+<p align="center">
+  <img
+    width="256"
+    height="256"
+    alt="Bonsae Logo"
+    src="https://github.com/user-attachments/assets/bb684db8-ef78-4f48-81ce-ab9b63ac66cb"
+  />
+</p>
+
 # Bonsae
 
 ### Build & Orchestrate Node-based Services and Experiences
