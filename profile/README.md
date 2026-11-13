@@ -1,10 +1,5 @@
 <p align="center">
-  <img
-    width="256"
-    height="256"
-    alt="Bonsae Logo"
-    src="https://github.com/user-attachments/assets/bb684db8-ef78-4f48-81ce-ab9b63ac66cb"
-  />
+  <img src="https://github.com/user-attachments/assets/1949a95b-6144-4746-8329-ed97d76c916f" alt="Bonsae" width="100%">
 </p>
 
 # Bonsae
