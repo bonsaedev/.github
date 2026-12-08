@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/1949a95b-6144-4746-8329-ed97d76c916f" alt="Bonsae" width="100%">
+  <img src="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/banner-animated.gif" alt="Bonsae" width="100%">
 </p>
 
 # Bonsae
