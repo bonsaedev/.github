@@ -10,7 +10,7 @@ Bonsae is a framework for building services, APIs and applications from self-con
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/blueprint-driven-ai-program-generation-dark-mode.jpeg">
     <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/blueprint-driven-ai-program-generation.jpeg">
-    <img src="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/blueprint-driven-ai-program-generation-dark-mode.jpeg" alt="AI Generated Config to Blueprint to Programs" width="100%">
+    <img src="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/blueprint-driven-ai-program-generation-dark-mode.jpeg" alt="AI Generated Config to Blueprint to Programs" width="600">
   </picture>
 </p>
 
