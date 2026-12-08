@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/banner-animated.gif" alt="Bonsae" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/banner-animated.gif">
+    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/banner-animated-light.gif">
+    <img src="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/banner-animated.gif" alt="Bonsae" width="100%">
+  </picture>
 </p>
 
 # Bonsae
@@ -8,9 +12,9 @@ Bonsae is a framework for building services, APIs and applications from self-con
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/blueprint-driven-ai-program-generation-dark-mode.jpeg">
-    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/blueprint-driven-ai-program-generation.jpeg">
-    <img src="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/blueprint-driven-ai-program-generation-dark-mode.jpeg" alt="AI Generated Config to Blueprint to Programs" width="600">
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/blueprint-driven-ai-program-generation.jpeg">
+    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/blueprint-driven-ai-program-generation-light.jpeg">
+    <img src="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/blueprint-driven-ai-program-generation.jpeg" alt="AI Generated Config to Blueprint to Programs" width="600">
   </picture>
 </p>
 
