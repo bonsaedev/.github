@@ -14,6 +14,6 @@ Bonsae is a framework for building services, APIs and applications from self-con
   </picture>
 </p>
 
-Vibe coders, people who build with AI without deep technical knowledge, usually have AI write every program from scratch, and those programs are fragile. With Bonsae, the programs already exist as flows that developers built and validated, so the AI only has to generate the config that sets them up for what the vibe coder needs. That means less repeated code, and applications that are more reliable and easier to understand and evolve.
+Vibe coders—people building with AI without deep technical knowledge—often have AI generate every program from scratch. Because those programs are written ad hoc without shared guardrails for retries, edge cases, or state changes, they tend to break unpredictably in real use and become harder to evolve safely. With Bonsae, those flows act as blueprints that developers have already built and validated, so AI only generates the configuration for what the user needs—cutting duplicated code and making the result more reliable and easier to maintain.
 
 Bonsae isn't another automation tool. It's a framework for building any kind of node-based application from reusable, typed building blocks.
