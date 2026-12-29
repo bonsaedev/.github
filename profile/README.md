@@ -8,7 +8,6 @@
 
 # Bonsae
 
-
 Bonsae is a TypeScript framework for building applications with typed, reusable nodes composed into explicit execution flows. It combines regular TypeScript implementations with a spatial and machine-readable representation of application architecture, giving developers and AI coding agents a direct way to understand how a system is structured and how its components work together.
 
 ## The Problem: Structure Hidden in Code
@@ -145,20 +144,12 @@ This is the onboarding flow from the picture:
 ]
 ```
 
-*(Shortened: the file also holds each node's settings and its position on the canvas. Each list in `wires` belongs to one output of the node, in order. Check Eligibility sends approved users to Create Account and the others to Manual Review.)*
-
-### Pre-computed execution context
-
-This is one of Bonsae's most important ideas.
-
-The application's execution structure is explicitly represented as part of its composition. Its nodes, connections, and execution paths are already defined and saved as structured data.
+*(Shortened: the file also holds each node's settings and its position on the canvas. Each list in `wires` belongs to one output of the node, in order—here, Check Eligibility sends approved users on output 0 to Create Account, and others on output 1 to Manual Review.)*
 
 `flows.json` is a static structural artifact, not a runtime execution trace. It provides **pre-computed architectural context**: an explicit representation of how the application is assembled and how its major execution paths are connected.
 
-This changes how AI agents can understand an application:
-
-- **Without Bonsae:** An agent must inspect source files, follow references, and reconstruct major execution paths from implementation details.
-- **With Bonsae:** An agent can inspect `flows.json` first to understand the application's structure, identify relevant paths, and consult TypeScript implementations when deeper understanding or modifications are required.
+- **Without Bonsae:** An AI agent must inspect source files, follow references, and reconstruct major execution paths from implementation details.
+- **With Bonsae:** An agent can inspect `flows.json` first to understand the application's structure, identify relevant paths, and consult TypeScript implementations only when deeper understanding or modifications are required.
 
 Instead of repeatedly rediscovering how an application fits together, AI can use architectural information that developers have already made explicit.
 
@@ -245,3 +236,7 @@ Software does not have to be understood exclusively through its source code.
 By combining TypeScript implementations with spatial representations and structured graph data, Bonsae gives developers a clearer way to reason about their systems and gives AI agents an explicit layer of context to understand and compose them.
 
 Write code as you always have. Make its execution flow visible. Build with reusable functionality. Give AI structured context to reason about.
+
+## Learn More
+
+- **Documentation:** Visit the [Bonsae SDK Docs](https://bonsaedev.github.io/sdk/) to explore the API, node authoring guides, and examples.
