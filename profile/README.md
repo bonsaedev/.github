@@ -8,6 +8,7 @@
 
 # Bonsae
 
+
 Bonsae is a TypeScript framework for building applications with typed, reusable nodes composed into explicit execution flows. It combines regular TypeScript implementations with a spatial and machine-readable representation of application architecture, giving developers and AI coding agents a direct way to understand how a system is structured and how its components work together.
 
 ## The Problem: Structure Hidden in Code
@@ -55,21 +56,15 @@ The implementation is straightforward, yet branching, routing, and downstream de
 
 ### Explicit Execution Flow in Bonsae
 
-```mermaid
-flowchart TD
-    A([Start]) --> B[Load Profile]
-    B --> C[Check Eligibility]
-    C --> D{Approved?}
-    D -->|No| E[Manual Review]
-    D -->|Yes| F[Create Account]
-    F --> G[Send Welcome Email]
-```
+<p align="center">
+  <img src="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/editor-onboarding.png" alt="The onboarding flow in the Bonsae editor, and below it one run with the time each node took" width="100%">
+</p>
 
-This diagram is a direct visualization of the application's declared composition, not something inferred afterward from TypeScript source code. The same structural information is available programmatically and can be exported as `flow.json`.
+This is the application itself, open in Bonsae's editor, not a diagram drawn from its code. The terminal below shows one run and how long each node took. The editor saves the same structure in `flows.json`.
 
 ## What a Node Looks Like
 
-In Bonsae, a node combines a typed port contract with an idiomatic TypeScript implementation. Nodes receive messages through defined inputs and emit results through named output ports, without needing to know what is connected downstream.
+In Bonsae, a node combines a typed port contract with an idiomatic TypeScript implementation. A node receives messages through its typed input and sends results through named output ports, without needing to know what is connected downstream.
 
 ```ts
 import { definePorts, port, type Message } from "@bonsae/core";
@@ -98,77 +93,72 @@ export default defineNodeType("order-total", OrderTotal, { ports });
 
 Three pieces define a reusable node:
 
-1. **Port contract:** `definePorts` and `port<T>()` declare typed inputs and named outputs, allowing connections to be validated.
+1. **Port contract:** `definePorts` and `port<T>()` declare a typed input and named outputs, allowing connections to be validated.
 2. **Runtime boundary:** `IONode`, `onInput`, and `this.send` keep implementation logic in TypeScript while decoupling it from downstream functionality.
-3. **Registration:** `defineNodeType` registers the implementation and its port schema as a reusable building block.
+3. **Node type:** `defineNodeType` turns the class and its ports into a reusable building block that any flow can use.
 
-## `flow.json`: Pre-Computed Architectural Context
+## `flows.json`: Pre-Computed Architectural Context
 
-Bonsae exports application flows as structured data in `flow.json`, capturing nodes, their implementations, and the directed connections (`wires`) that define how messages move between them.
+Bonsae saves application flows as structured data in `flows.json`, capturing nodes, their configuration, and the directed connections (`wires`) that define how messages move between them.
 
-For example:
+This is the onboarding flow from the picture:
 
 ```json
 [
   {
-    "id": "load-profile",
-    "type": "ts",
+    "id": "a7c94e1b3f6d2058",
+    "type": "onboarding/load-profile",
     "name": "Load Profile",
-    "code": "return await loadProfile(userId);",
     "wires": [
-      ["check-eligibility"]
+      ["5d0e8b2a6c4f1973"]
     ]
   },
   {
-    "id": "check-eligibility",
-    "type": "ts",
+    "id": "5d0e8b2a6c4f1973",
+    "type": "onboarding/check-eligibility",
     "name": "Check Eligibility",
-    "code": "const result = await checkEligibility(profile); return result.approved ? [null, profile] : [profile, null];",
     "wires": [
-      ["manual-review"],
-      ["create-account"]
+      ["c2a6e0d4f8b17359"],
+      ["b39f5c7d1e8a4620"]
     ]
   },
   {
-    "id": "manual-review",
-    "type": "ts",
+    "id": "b39f5c7d1e8a4620",
+    "type": "onboarding/manual-review",
     "name": "Manual Review",
-    "code": "return await sendToManualReview(profile);",
     "wires": []
   },
   {
-    "id": "create-account",
-    "type": "ts",
+    "id": "c2a6e0d4f8b17359",
+    "type": "onboarding/create-account",
     "name": "Create Account",
-    "code": "return await createAccount(profile);",
     "wires": [
-      ["welcome-email"]
+      ["69d1f3b5e7a0c842"]
     ]
   },
   {
-    "id": "welcome-email",
-    "type": "ts",
-    "name": "Welcome Email",
-    "code": "return await sendWelcomeEmail(account);",
+    "id": "69d1f3b5e7a0c842",
+    "type": "onboarding/send-welcome-email",
+    "name": "Send Welcome Email",
     "wires": []
   }
 ]
 ```
 
-*(Simplified illustrative export. In this representation, each entry in `wires` maps positionally to an output branch of the node.)*
+*(Shortened: the file also holds each node's settings and its position on the canvas. Each list in `wires` belongs to one output of the node, in order. Check Eligibility sends approved users to Create Account and the others to Manual Review.)*
 
 ### Pre-computed execution context
 
 This is one of Bonsae's most important ideas.
 
-The application's execution structure is explicitly represented as part of its composition. Its nodes, connections, and execution paths are already defined and can be exported as structured data.
+The application's execution structure is explicitly represented as part of its composition. Its nodes, connections, and execution paths are already defined and saved as structured data.
 
-`flow.json` is a static structural artifact, not a runtime execution trace. It provides **pre-computed architectural context**: an explicit representation of how the application is assembled and how its major execution paths are connected.
+`flows.json` is a static structural artifact, not a runtime execution trace. It provides **pre-computed architectural context**: an explicit representation of how the application is assembled and how its major execution paths are connected.
 
 This changes how AI agents can understand an application:
 
 - **Without Bonsae:** An agent must inspect source files, follow references, and reconstruct major execution paths from implementation details.
-- **With Bonsae:** An agent can inspect `flow.json` first to understand the application's structure, identify relevant paths, and consult TypeScript implementations when deeper understanding or modifications are required.
+- **With Bonsae:** An agent can inspect `flows.json` first to understand the application's structure, identify relevant paths, and consult TypeScript implementations when deeper understanding or modifications are required.
 
 Instead of repeatedly rediscovering how an application fits together, AI can use architectural information that developers have already made explicit.
 
@@ -229,7 +219,7 @@ Think of nodes as integrated circuits: their internal functionality is already i
 1. **Implement:** Write functionality in TypeScript as typed, reusable nodes.
 2. **Compose:** Connect nodes into explicit execution flows.
 3. **Encapsulate:** Promote complete flows into reusable higher-level nodes.
-4. **Export:** Persist application structure in `flow.json`.
+4. **Deploy:** Save the application structure in `flows.json`.
 5. **Evolve:** Let developers and AI agents configure, reuse, and extend existing flows.
 6. **Inspect:** Understand application execution visually and structurally as the system grows.
 
