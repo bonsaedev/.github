@@ -8,20 +8,15 @@
 
 # Bonsae
 
-Bonsae is a TypeScript framework for building applications with typed, reusable nodes composed into explicit execution flows. It combines regular TypeScript implementations with a spatial and machine-readable representation of application architecture, giving developers and AI coding agents a direct way to understand how a system is structured and how its components work together.
+Bonsae is a TypeScript framework for expressing applications as explicit execution graphs instead of hiding control flow across files and function calls. By keeping that structure as a pre-computed graph alongside your TypeScript code, it gives both developers and AI coding agents immediate context to understand and reason about what a program does.
 
 ## The Problem: Structure Hidden in Code
 
-Source code describes application behavior through functions, expressions, and control-flow statements. But understanding an application also requires understanding the relationships between its components, dependencies, and execution paths.
+Source code describes behavior through functions, expressions, and control flow. As codebases grow, the relationships between components—dependencies, branching, and execution paths—end up scattered across files and call sites.
 
-As codebases grow, these relationships become distributed across files, implementations, and call sites. Developers must mentally reconstruct how everything fits together. AI coding agents face a similar challenge: they spend context tokens and inference steps inspecting source code, following references, and inferring execution paths before they can confidently understand or modify an application.
+Developers have to mentally reconstruct how everything connects. AI coding agents face the same problem: they burn context tokens and inference steps chasing references across files before they can safely understand or change an application.
 
-Bonsae makes application structure explicit:
-
-- **Spatial reasoning:** See how functionality connects, how data moves, and where execution branches without reading every implementation detail.
-- **Structural context:** Expose execution relationships directly as machine-readable data.
-- **Typed composition:** Connect reusable nodes through typed inputs and named output ports.
-- **Selective abstraction:** Choose which parts become visible nodes and which details remain encapsulated in regular TypeScript.
+Bonsae makes that structure explicit as data.
 
 ## See the Difference
 
@@ -51,7 +46,7 @@ export async function onboardUser(userId: string) {
 }
 ```
 
-The implementation is straightforward, yet branching, routing, and downstream dependencies remain implicit in function calls and control flow.
+The code is simple, yet branching, routing, and downstream dependencies remain implicit in function calls and control flow.
 
 ### Explicit Execution Flow in Bonsae
 
@@ -59,48 +54,11 @@ The implementation is straightforward, yet branching, routing, and downstream de
   <img src="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/editor-onboarding.png" alt="The onboarding flow in the Bonsae editor, and below it one run with the time each node took" width="100%">
 </p>
 
-This is the application itself, open in Bonsae's editor, not a diagram drawn from its code. The terminal below shows one run and how long each node took. The editor saves the same structure in `flows.json`.
+This is the application itself, open in Bonsae's editor—not a diagram drawn from code. The terminal below shows one run and how long each node took.
 
-## What a Node Looks Like
+### The Same Flow in `flows.json`
 
-In Bonsae, a node combines a typed port contract with an idiomatic TypeScript implementation. A node receives messages through its typed input and sends results through named output ports, without needing to know what is connected downstream.
-
-```ts
-import { definePorts, port, type Message } from "@bonsae/core";
-import { defineNodeType, IONode } from "@bonsae/core/runtime";
-
-type Order = {
-  readonly price: number;
-  readonly quantity: number;
-};
-
-export const ports = definePorts({
-  input: port<Order>(),
-  outputs: {
-    priced: port<{ readonly total: number }>(),
-  },
-});
-
-class OrderTotal extends IONode<{ ports: typeof ports }> {
-  protected override onInput({ price, quantity }: Message<Order>) {
-    this.send("priced", { total: price * quantity });
-  }
-}
-
-export default defineNodeType("order-total", OrderTotal, { ports });
-```
-
-Three pieces define a reusable node:
-
-1. **Port contract:** `definePorts` and `port<T>()` declare a typed input and named outputs, allowing connections to be validated.
-2. **Runtime boundary:** `IONode`, `onInput`, and `this.send` keep implementation logic in TypeScript while decoupling it from downstream functionality.
-3. **Node type:** `defineNodeType` turns the class and its ports into a reusable building block that any flow can use.
-
-## `flows.json`: Pre-Computed Architectural Context
-
-Bonsae saves application flows as structured data in `flows.json`, capturing nodes, their configuration, and the directed connections (`wires`) that define how messages move between them.
-
-This is the onboarding flow from the picture:
+The editor saves that exact structure as a directed graph in `flows.json`:
 
 ```json
 [
@@ -144,57 +102,96 @@ This is the onboarding flow from the picture:
 ]
 ```
 
-*(Shortened: the file also holds each node's settings and its position on the canvas. Each list in `wires` belongs to one output of the node, in order—here, Check Eligibility sends approved users on output 0 to Create Account, and others on output 1 to Manual Review.)*
+*(Shortened: the file also holds each node's settings and canvas position. Each list in `wires` corresponds to an output port in order—here, Check Eligibility sends approved users on output 0 to Create Account, and others on output 1 to Manual Review.)*
 
-`flows.json` is a static structural artifact, not a runtime execution trace. It provides **pre-computed architectural context**: an explicit representation of how the application is assembled and how its major execution paths are connected.
+### Why This Matters for AI: Zoom Out, Then Zoom In
 
-- **Without Bonsae:** An AI agent must inspect source files, follow references, and reconstruct major execution paths from implementation details.
-- **With Bonsae:** An agent can inspect `flows.json` first to understand the application's structure, identify relevant paths, and consult TypeScript implementations only when deeper understanding or modifications are required.
+`flows.json` is not a runtime execution trace—it is a **pre-computed graph** with architectural intelligence already encoded in it.
 
-Instead of repeatedly rediscovering how an application fits together, AI can use architectural information that developers have already made explicit.
+- **Zoom out:** An AI agent reads `flows.json` first and immediately grasps the full execution flow—what runs, where it branches, and how components connect—without parsing implementation code.
+- **Zoom in:** It only steps into a node when it needs deeper context to debug or modify behavior. The further it goes in, the more detail it loads; the further it zooms out, the less noise it carries while keeping the main goal of the program clear.
 
-## Core Architectural Principles
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/zoom-out-zoom-in.gif">
+    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/zoom-out-zoom-in-light.gif">
+    <img src="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/zoom-out-zoom-in.gif" alt="An AI agent zooms in from the whole application to the User Onboarding subflow, then to the code of one node, and out again" width="100%">
+  </picture>
+</p>
 
-### 1. Spatial Reasoning
+## Nodes and Subflows
 
-Code expresses logic through sequences of programming language constructs, while application behavior involves relationships, dependencies, and execution paths.
+In Bonsae, a **node** is a reusable unit with a typed input and named output ports. It can take two forms:
 
-Bonsae makes these relationships spatially visible, providing a compressed representation of application architecture that developers can inspect, navigate, and reason about directly.
+- **TypeScript node:** Backed by a TypeScript class (`IONode`) that implements custom logic directly.
+- **Subflow:** A collection of other nodes wired together and exposed as a single reusable node.
 
-### 2. Recursive Composition
-
-Any flow can become a node.
-
-An entire sequence of operations can be encapsulated as a reusable building block and composed into larger applications.
+To the surrounding flow, both look identical. Inside, a TypeScript node gives you code, while a subflow gives you another layer of graph structure—so you (and AI) can zoom in one level at a time.
 
 ```mermaid
 flowchart TD
-    subgraph Onboarding["User Onboarding"]
+    subgraph Onboarding["User Onboarding (Subflow)"]
         A[Load Profile] --> B[Check Eligibility]
-        B --> C[Create Account]
-        C --> D[Send Welcome Email]
+        B -->|approved| C[Create Account]
+        B -->|rejected| D[Manual Review]
+        C --> E[Send Welcome Email]
     end
 
-    Onboarding --> E["Reusable Onboarding Node"]
-    E --> F["Main Application Flow"]
-    E --> G["Another Application Flow"]
+    Onboarding -.->|used as a node in| F["Main Application Flow"]
+    Onboarding -.->|used as a node in| G["Another Application Flow"]
 ```
 
-This enables layered abstractions and reuse without losing visibility into how the system is assembled.
+### Example: A TypeScript Node
 
-### 3. Separation of Implementation and Composition
+```ts
+import { definePorts, port, type Message } from "@bonsae/core";
+import { defineNodeType, IONode } from "@bonsae/core/runtime";
 
-Node implementations live in TypeScript, while connections and execution flows live in structured data.
+type Order = {
+  readonly price: number;
+  readonly quantity: number;
+};
 
-The same TypeScript nodes can be recombined across applications without rewriting their underlying logic. You control the granularity: keep an entire feature inside one node or decompose important execution paths into smaller, reusable units.
+export const ports = definePorts({
+  input: port<Order>(),
+  outputs: {
+    priced: port<{ readonly total: number }>(),
+  },
+});
 
-### 4. Composable Building Blocks for AI-Assisted Engineering
+class OrderTotal extends IONode<{ ports: typeof ports }> {
+  protected override onInput({ price, quantity }: Message<Order>) {
+    this.send("priced", { total: price * quantity });
+  }
+}
 
-Generating code is fast; understanding and maintaining a coherent system is harder.
+export default defineNodeType("order-total", OrderTotal, { ports });
+```
 
-Source code tells AI *how* individual pieces work internally, while structured flows tell AI *how* those pieces connect and interact.
+Three pieces define a TypeScript node:
 
-Think of nodes as integrated circuits: their internal functionality is already implemented behind defined interfaces. Rather than rewriting existing functionality for every variation, developers and AI agents can inspect, configure, and rewire existing nodes, writing new TypeScript implementations only when genuinely new functionality is needed.
+1. **Port contract:** `definePorts` and `port<T>()` declare typed inputs and outputs so connections can be validated.
+2. **Runtime boundary:** `IONode`, `onInput`, and `this.send` keep logic in TypeScript while decoupling it from what runs downstream.
+3. **Node type:** `defineNodeType` registers the class and its ports as a reusable building block.
+
+## What You Can Build with Bonsae
+
+Because Bonsae is built on TypeScript, anything you can build in plain TypeScript can be built with Bonsae—there is no hard limit on what the framework can express. You keep full access to the TypeScript ecosystem and decide where to draw node boundaries and group logic into subflows.
+
+It fits naturally across:
+
+- Backend services and APIs
+- Full-stack TypeScript applications
+- Data and event-processing pipelines
+- AI agents and multi-step LLM/tool orchestration
+- Domain business logic and complex routing systems
+- Modular integrations and reusable internal services
+
+### One Blueprint, Many Programs
+
+A node, a subflow or a flow that you've tested is a blueprint. Its code and structure stay the same, and its configuration decides what the program does.
+
+So for a new program, an AI agent writes a new configuration instead of new code.
 
 <p align="center">
   <picture>
@@ -203,39 +200,6 @@ Think of nodes as integrated circuits: their internal functionality is already i
     <img src="https://cdn.jsdelivr.net/gh/bonsaedev/cdn@main/images/blueprint-driven-ai-program-generation.jpeg" alt="AI Generated Config to Blueprint to Programs" width="720">
   </picture>
 </p>
-<p align="center"><em>AI generates structured composition over typed TypeScript nodes—turning blueprints into deterministic programs.</em></p>
-
-## Development Workflow
-
-1. **Implement:** Write functionality in TypeScript as typed, reusable nodes.
-2. **Compose:** Connect nodes into explicit execution flows.
-3. **Encapsulate:** Promote complete flows into reusable higher-level nodes.
-4. **Deploy:** Save the application structure in `flows.json`.
-5. **Evolve:** Let developers and AI agents configure, reuse, and extend existing flows.
-6. **Inspect:** Understand application execution visually and structurally as the system grows.
-
-## What Bonsae Is—and What You Can Build
-
-Bonsae is a **TypeScript application framework**, not a no-code automation platform or visual workflow builder like n8n or Zapier.
-
-You write real TypeScript, retain full control over implementation, and decide which parts of an application's execution should be exposed spatially.
-
-It is suited for:
-
-- Backend services and APIs.
-- Full-stack TypeScript applications.
-- Data and event-processing pipelines.
-- AI agents and multi-step LLM/tool orchestration.
-- Domain business logic and complex routing systems.
-- Modular integrations and reusable internal services.
-
-## The Idea Behind Bonsae
-
-Software does not have to be understood exclusively through its source code.
-
-By combining TypeScript implementations with spatial representations and structured graph data, Bonsae gives developers a clearer way to reason about their systems and gives AI agents an explicit layer of context to understand and compose them.
-
-Write code as you always have. Make its execution flow visible. Build with reusable functionality. Give AI structured context to reason about.
 
 ## Learn More
 
